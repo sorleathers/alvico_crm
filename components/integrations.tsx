@@ -1,384 +1,335 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Sidebar } from "./sidebar"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useToast } from "@/hooks/use-toast"
 import {
-  Search,
   Settings,
-  CheckCircle,
-  AlertCircle,
-  Clock,
   Zap,
-  BarChart3,
   Mail,
   Phone,
-  Database,
+  BarChart3,
+  Globe,
   MessageSquare,
   Calendar,
-  DollarSign,
-  Users,
+  CreditCard,
+  Database,
+  Plus,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
 
-interface Integration {
-  id: string
-  name: string
-  description: string
-  category: string
-  status: "connected" | "disconnected" | "pending"
-  icon: any
-  features: string[]
-  setupTime: string
-  popularity: number
-}
-
-const initialIntegrations: Integration[] = [
+const integrations = [
   {
-    id: "google-analytics",
+    id: 1,
     name: "Google Analytics",
-    description: "Track website visitors and behavior analytics",
+    description: "Track website traffic and user behavior",
     category: "Analytics",
     status: "connected",
     icon: BarChart3,
-    features: ["Visitor tracking", "Conversion tracking", "Custom events"],
-    setupTime: "5 min",
-    popularity: 95,
+    color: "bg-orange-100 text-orange-600",
+    lastSync: "2 minutes ago",
   },
   {
-    id: "mailchimp",
+    id: 2,
     name: "Mailchimp",
-    description: "Email marketing and automation platform",
-    category: "Email Marketing",
+    description: "Email marketing and automation",
+    category: "Marketing",
     status: "connected",
     icon: Mail,
-    features: ["Email campaigns", "List management", "Automation"],
-    setupTime: "10 min",
-    popularity: 88,
+    color: "bg-yellow-100 text-yellow-600",
+    lastSync: "1 hour ago",
   },
   {
-    id: "callrail",
+    id: 3,
     name: "CallRail",
-    description: "Call tracking and analytics for phone leads",
-    category: "Call Tracking",
-    status: "disconnected",
-    icon: Phone,
-    features: ["Call recording", "Dynamic numbers", "Call analytics"],
-    setupTime: "15 min",
-    popularity: 76,
-  },
-  {
-    id: "hubspot",
-    name: "HubSpot",
-    description: "Complete CRM and marketing automation suite",
-    category: "CRM",
+    description: "Call tracking and analytics",
+    category: "Communication",
     status: "connected",
-    icon: Database,
-    features: ["Contact management", "Deal tracking", "Email sequences"],
-    setupTime: "20 min",
-    popularity: 92,
+    icon: Phone,
+    color: "bg-green-100 text-green-600",
+    lastSync: "5 minutes ago",
   },
   {
-    id: "slack",
+    id: 4,
     name: "Slack",
     description: "Team communication and notifications",
     category: "Communication",
-    status: "pending",
+    status: "disconnected",
     icon: MessageSquare,
-    features: ["Real-time alerts", "Team notifications", "Custom channels"],
-    setupTime: "5 min",
-    popularity: 84,
+    color: "bg-purple-100 text-purple-600",
+    lastSync: "Never",
   },
   {
-    id: "calendly",
+    id: 5,
+    name: "Stripe",
+    description: "Payment processing and billing",
+    category: "Finance",
+    status: "connected",
+    icon: CreditCard,
+    color: "bg-blue-100 text-blue-600",
+    lastSync: "30 minutes ago",
+  },
+  {
+    id: 6,
     name: "Calendly",
-    description: "Appointment scheduling and booking",
-    category: "Scheduling",
+    description: "Meeting scheduling and booking",
+    category: "Productivity",
     status: "disconnected",
     icon: Calendar,
-    features: ["Online booking", "Calendar sync", "Automated reminders"],
-    setupTime: "8 min",
-    popularity: 79,
+    color: "bg-indigo-100 text-indigo-600",
+    lastSync: "Never",
+  },
+]
+
+const availableIntegrations = [
+  {
+    name: "HubSpot",
+    description: "CRM and marketing automation",
+    category: "CRM",
+    icon: Database,
   },
   {
-    id: "stripe",
-    name: "Stripe",
-    description: "Payment processing and subscription management",
-    category: "Payments",
-    status: "connected",
-    icon: DollarSign,
-    features: ["Payment processing", "Subscription billing", "Revenue tracking"],
-    setupTime: "12 min",
-    popularity: 91,
+    name: "Salesforce",
+    description: "Enterprise CRM solution",
+    category: "CRM",
+    icon: Database,
   },
   {
-    id: "facebook-ads",
+    name: "Zapier",
+    description: "Workflow automation platform",
+    category: "Automation",
+    icon: Zap,
+  },
+  {
     name: "Facebook Ads",
-    description: "Social media advertising and lead generation",
-    category: "Advertising",
-    status: "disconnected",
-    icon: Users,
-    features: ["Ad campaign tracking", "Lead forms", "Audience insights"],
-    setupTime: "15 min",
-    popularity: 82,
+    description: "Social media advertising",
+    category: "Marketing",
+    icon: Globe,
   },
 ]
 
 export function Integrations() {
-  const [integrations, setIntegrations] = useState<Integration[]>(initialIntegrations)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("all")
   const { toast } = useToast()
+  const [integrationStates, setIntegrationStates] = useState<Record<number, boolean>>(
+    integrations.reduce(
+      (acc, integration) => {
+        acc[integration.id] = integration.status === "connected"
+        return acc
+      },
+      {} as Record<number, boolean>,
+    ),
+  )
 
-  const categories = [
-    "all",
-    "Analytics",
-    "Email Marketing",
-    "Call Tracking",
-    "CRM",
-    "Communication",
-    "Scheduling",
-    "Payments",
-    "Advertising",
-  ]
+  const handleToggleIntegration = (id: number, enabled: boolean) => {
+    setIntegrationStates((prev) => ({ ...prev, [id]: enabled }))
+    const integration = integrations.find((i) => i.id === id)
+    toast({
+      title: enabled ? "Integration Connected" : "Integration Disconnected",
+      description: `${integration?.name} ${enabled ? "connected" : "disconnected"} successfully`,
+    })
+  }
 
-  const handleToggleIntegration = (id: string) => {
-    setIntegrations((prev) =>
-      prev.map((integration) => {
-        if (integration.id === id) {
-          const newStatus = integration.status === "connected" ? "disconnected" : "connected"
-          toast({
-            title: `Integration ${newStatus === "connected" ? "Connected" : "Disconnected"}`,
-            description: `${integration.name} has been ${newStatus === "connected" ? "connected" : "disconnected"}.`,
-          })
-          return { ...integration, status: newStatus }
-        }
-        return integration
-      }),
+  const handleConnectIntegration = (name: string) => {
+    toast({
+      title: "Connect Integration",
+      description: `${name} connection setup would open here`,
+    })
+  }
+
+  const handleConfigureIntegration = (name: string) => {
+    toast({
+      title: "Configure Integration",
+      description: `${name} configuration panel would open here`,
+    })
+  }
+
+  const getStatusIcon = (status: string) => {
+    return status === "connected" ? (
+      <CheckCircle className="h-4 w-4 text-green-600" />
+    ) : (
+      <AlertCircle className="h-4 w-4 text-gray-400" />
     )
   }
 
-  const handleSettings = (integration: Integration) => {
-    toast({
-      title: "Integration Settings",
-      description: `Opening settings for ${integration.name}`,
-    })
-  }
-
-  const handleTestConnection = (integration: Integration) => {
-    toast({
-      title: "Testing Connection",
-      description: `Testing connection to ${integration.name}...`,
-    })
-
-    // Simulate connection test
-    setTimeout(() => {
-      toast({
-        title: "Connection Test",
-        description:
-          integration.status === "connected"
-            ? `✅ ${integration.name} connection successful!`
-            : `❌ ${integration.name} connection failed. Please check your settings.`,
-      })
-    }, 2000)
-  }
-
-  const filteredIntegrations = integrations.filter((integration) => {
-    const matchesSearch =
-      integration.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      integration.description.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesCategory = selectedCategory === "all" || integration.category === selectedCategory
-    return matchesSearch && matchesCategory
-  })
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "connected":
-        return <CheckCircle className="h-4 w-4 text-green-500" />
-      case "pending":
-        return <Clock className="h-4 w-4 text-yellow-500" />
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case "Analytics":
+        return "bg-orange-100 text-orange-800"
+      case "Marketing":
+        return "bg-purple-100 text-purple-800"
+      case "Communication":
+        return "bg-blue-100 text-blue-800"
+      case "Finance":
+        return "bg-green-100 text-green-800"
+      case "Productivity":
+        return "bg-indigo-100 text-indigo-800"
+      case "CRM":
+        return "bg-red-100 text-red-800"
+      case "Automation":
+        return "bg-yellow-100 text-yellow-800"
       default:
-        return <AlertCircle className="h-4 w-4 text-gray-400" />
+        return "bg-gray-100 text-gray-800"
     }
   }
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "connected":
-        return <Badge className="bg-green-100 text-green-800">Connected</Badge>
-      case "pending":
-        return <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
-      default:
-        return <Badge variant="outline">Disconnected</Badge>
-    }
-  }
-
-  const connectedCount = integrations.filter((i) => i.status === "connected").length
-  const pendingCount = integrations.filter((i) => i.status === "pending").length
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Integrations</h1>
-          <p className="text-gray-600">Connect your favorite tools and services</p>
-        </div>
-        <Button
-          onClick={() => toast({ title: "Browse Marketplace", description: "Opening integration marketplace..." })}
-        >
-          <Zap className="mr-2 h-4 w-4" />
-          Browse Marketplace
-        </Button>
-      </div>
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Connected</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{connectedCount}</div>
-            <p className="text-xs text-muted-foreground">Active integrations</p>
-          </CardContent>
-        </Card>
+      <div className="flex-1 lg:ml-64">
+        <div className="p-8">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Integrations</h1>
+            <p className="text-gray-600 mt-2">Connect your favorite tools and automate your workflow</p>
+          </div>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending</CardTitle>
-            <Clock className="h-4 w-4 text-yellow-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{pendingCount}</div>
-            <p className="text-xs text-muted-foreground">Awaiting setup</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Available</CardTitle>
-            <Zap className="h-4 w-4 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">50+</div>
-            <p className="text-xs text-muted-foreground">Ready to connect</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input
-            placeholder="Search integrations..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full sm:w-auto">
-          <TabsList className="grid grid-cols-3 sm:grid-cols-9 w-full">
-            {categories.map((category) => (
-              <TabsTrigger key={category} value={category} className="text-xs">
-                {category === "all" ? "All" : category}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {/* Integrations Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredIntegrations.map((integration) => {
-          const IconComponent = integration.icon
-          return (
-            <Card key={integration.id} className="hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-gray-100 rounded-lg">
-                      <IconComponent className="h-6 w-6 text-gray-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">{integration.name}</CardTitle>
-                      <div className="flex items-center space-x-2 mt-1">
-                        {getStatusIcon(integration.status)}
-                        {getStatusBadge(integration.status)}
-                      </div>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={integration.status === "connected"}
-                    onCheckedChange={() => handleToggleIntegration(integration.id)}
-                  />
-                </div>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Connected</CardTitle>
+                <CheckCircle className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-gray-600">{integration.description}</p>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs text-gray-500">
-                    <span>Setup time: {integration.setupTime}</span>
-                    <span>Popularity: {integration.popularity}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-1">
-                    <div className="bg-blue-500 h-1 rounded-full" style={{ width: `${integration.popularity}%` }}></div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-gray-700">Key Features:</p>
-                  <div className="flex flex-wrap gap-1">
-                    {integration.features.map((feature, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {feature}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex space-x-2 pt-2">
-                  <Button size="sm" variant="outline" onClick={() => handleSettings(integration)} className="flex-1">
-                    <Settings className="h-3 w-3 mr-1" />
-                    Settings
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleTestConnection(integration)}
-                    className="flex-1"
-                  >
-                    Test
-                  </Button>
-                </div>
+              <CardContent>
+                <div className="text-2xl font-bold">4</div>
+                <p className="text-xs text-muted-foreground">Active integrations</p>
               </CardContent>
             </Card>
-          )
-        })}
-      </div>
 
-      {filteredIntegrations.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500">No integrations found matching your criteria.</p>
-          <Button
-            variant="outline"
-            className="mt-4 bg-transparent"
-            onClick={() => {
-              setSearchTerm("")
-              setSelectedCategory("all")
-            }}
-          >
-            Clear Filters
-          </Button>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Available</CardTitle>
+                <Plus className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">12</div>
+                <p className="text-xs text-muted-foreground">Ready to connect</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Data Synced</CardTitle>
+                <Database className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">2.4M</div>
+                <p className="text-xs text-muted-foreground">Records this month</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Automations</CardTitle>
+                <Zap className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">8</div>
+                <p className="text-xs text-muted-foreground">Active workflows</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Connected Integrations */}
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Your Integrations</CardTitle>
+                  <CardDescription>Manage your connected tools and services</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {integrations.map((integration) => (
+                      <div
+                        key={integration.id}
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="flex items-center space-x-4">
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center ${integration.color}`}
+                          >
+                            <integration.icon className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-semibold">{integration.name}</h4>
+                              {getStatusIcon(integration.status)}
+                            </div>
+                            <p className="text-sm text-gray-600">{integration.description}</p>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <Badge className={getCategoryColor(integration.category)}>{integration.category}</Badge>
+                              <span className="text-xs text-gray-500">Last sync: {integration.lastSync}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-4">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleConfigureIntegration(integration.name)}
+                          >
+                            <Settings className="h-4 w-4 mr-2" />
+                            Configure
+                          </Button>
+                          <Switch
+                            checked={integrationStates[integration.id]}
+                            onCheckedChange={(checked) => handleToggleIntegration(integration.id, checked)}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Available Integrations */}
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Available Integrations</CardTitle>
+                  <CardDescription>Connect new tools to expand functionality</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {availableIntegrations.map((integration, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                            <integration.icon className="h-4 w-4 text-gray-600" />
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-sm">{integration.name}</h5>
+                            <p className="text-xs text-gray-600">{integration.description}</p>
+                            <Badge className={getCategoryColor(integration.category)} variant="outline">
+                              {integration.category}
+                            </Badge>
+                          </div>
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => handleConnectIntegration(integration.name)}>
+                          <Plus className="h-3 w-3 mr-1" />
+                          Connect
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

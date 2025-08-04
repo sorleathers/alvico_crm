@@ -1,439 +1,337 @@
 "use client"
-
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Sidebar } from "./sidebar"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { useToast } from "@/hooks/use-toast"
 import {
   Brain,
   TrendingUp,
-  TrendingDown,
-  Phone,
-  Mail,
-  MessageSquare,
-  ThumbsUp,
-  ThumbsDown,
-  Calendar,
+  AlertTriangle,
+  CheckCircle,
+  Target,
+  Lightbulb,
+  BarChart3,
+  RefreshCw,
   Download,
 } from "lucide-react"
-import { FilterModal } from "@/components/modals/filter-modal"
-import { ExportModal } from "@/components/modals/export-modal"
-import { useToast } from "@/hooks/use-toast"
 
-const weeklyInsights = {
-  summary:
-    "This week showed strong performance with a 23% increase in qualified leads. Call sentiment improved significantly, with 78% positive interactions. Key opportunity: Follow up on 12 high-intent prospects within 24 hours.",
-  metrics: {
-    totalLeads: 156,
-    qualifiedLeads: 89,
-    conversionRate: 57.1,
-    avgSentiment: 0.78,
-  },
-  trends: [
-    { metric: "Lead Quality", change: 15, direction: "up" },
-    { metric: "Response Time", change: 8, direction: "down" },
-    { metric: "Call Duration", change: 12, direction: "up" },
-    { metric: "Email Open Rate", change: 5, direction: "up" },
-  ],
-}
-
-const interactions = [
+const insights = [
   {
     id: 1,
-    type: "call",
-    contact: "John Smith - Acme Corp",
-    timestamp: "2 hours ago",
-    sentiment: 0.85,
-    summary: "Very interested in enterprise solution. Mentioned budget approval needed. Follow up in 3 days.",
-    duration: "12m 34s",
-    outcome: "qualified",
+    type: "opportunity",
+    title: "High-Value Lead Pattern Detected",
+    description: "Companies from the tech industry visiting pricing pages have 73% higher conversion rates",
+    impact: "high",
+    confidence: 92,
+    action: "Create targeted campaign for tech companies",
+    metric: "+$45K potential revenue",
   },
   {
     id: 2,
-    type: "form",
-    contact: "Sarah Johnson - TechStart",
-    timestamp: "4 hours ago",
-    sentiment: 0.65,
-    summary: "Requested demo for team of 50. Concerns about integration with existing tools.",
-    duration: null,
-    outcome: "demo_scheduled",
+    type: "warning",
+    title: "Conversion Drop on Mobile",
+    description: "Mobile conversion rates decreased by 15% this week, primarily on contact forms",
+    impact: "medium",
+    confidence: 87,
+    action: "Optimize mobile form experience",
+    metric: "-12 conversions/week",
   },
   {
     id: 3,
-    type: "call",
-    contact: "Mike Davis - Global Solutions",
-    timestamp: "6 hours ago",
-    sentiment: 0.25,
-    summary: "Not ready to make decision. Budget constraints mentioned. Suggested follow up in Q2.",
-    duration: "8m 15s",
-    outcome: "nurture",
+    type: "success",
+    title: "Email Campaign Performance",
+    description: "Tuesday morning emails show 34% higher open rates and 28% better click-through",
+    impact: "medium",
+    confidence: 95,
+    action: "Schedule more campaigns for Tuesday mornings",
+    metric: "+18% engagement",
   },
   {
     id: 4,
-    type: "email",
-    contact: "Lisa Chen - Innovation Labs",
-    timestamp: "1 day ago",
-    sentiment: 0.92,
-    summary: "Extremely positive response to proposal. Ready to move forward with implementation.",
-    duration: null,
-    outcome: "qualified",
+    type: "opportunity",
+    title: "Untapped Geographic Market",
+    description: "High website traffic from Austin, TX with low conversion rates suggests market opportunity",
+    impact: "high",
+    confidence: 78,
+    action: "Launch geo-targeted campaign for Austin market",
+    metric: "+$32K potential revenue",
   },
 ]
 
-function getSentimentColor(sentiment: number) {
-  if (sentiment >= 0.7) return "text-green-600 bg-green-50"
-  if (sentiment >= 0.4) return "text-yellow-600 bg-yellow-50"
-  return "text-red-600 bg-red-50"
-}
-
-function getSentimentIcon(sentiment: number) {
-  if (sentiment >= 0.7) return ThumbsUp
-  return ThumbsDown
-}
+const predictions = [
+  {
+    metric: "Monthly Revenue",
+    current: 125000,
+    predicted: 142000,
+    confidence: 89,
+    trend: "up",
+  },
+  {
+    metric: "Lead Quality Score",
+    current: 7.2,
+    predicted: 8.1,
+    confidence: 84,
+    trend: "up",
+  },
+  {
+    metric: "Conversion Rate",
+    current: 4.2,
+    predicted: 4.8,
+    confidence: 91,
+    trend: "up",
+  },
+  {
+    metric: "Customer Acquisition Cost",
+    current: 450,
+    predicted: 380,
+    confidence: 76,
+    trend: "down",
+  },
+]
 
 export function AIAnalysis() {
-  const [filteredInteractions, setFilteredInteractions] = useState(interactions)
   const { toast } = useToast()
 
-  const handleApplyFilters = (filters: any) => {
-    setFilteredInteractions(interactions)
+  const handleRefreshAnalysis = () => {
     toast({
-      title: "Filters Applied",
-      description: "AI analysis data has been filtered based on your criteria.",
+      title: "Analysis Refreshed",
+      description: "AI insights have been updated with latest data",
     })
   }
 
-  const handleInteractionClick = (interaction: any) => {
+  const handleExportInsights = () => {
     toast({
-      title: interaction.contact,
-      description: `${interaction.type} interaction with ${Math.round(interaction.sentiment * 100)}% sentiment`,
+      title: "Export Started",
+      description: "AI insights report is being generated",
     })
   }
 
-  const exportFields = [
-    "Contact",
-    "Type",
-    "Sentiment Score",
-    "Summary",
-    "Duration",
-    "Outcome",
-    "Timestamp",
-    "Follow-up Required",
-  ]
+  const handleImplementAction = (action: string) => {
+    toast({
+      title: "Action Noted",
+      description: `Implementation plan created for: ${action}`,
+    })
+  }
+
+  const getInsightIcon = (type: string) => {
+    switch (type) {
+      case "opportunity":
+        return <Lightbulb className="h-5 w-5 text-yellow-600" />
+      case "warning":
+        return <AlertTriangle className="h-5 w-5 text-red-600" />
+      case "success":
+        return <CheckCircle className="h-5 w-5 text-green-600" />
+      default:
+        return <Brain className="h-5 w-5 text-blue-600" />
+    }
+  }
+
+  const getInsightColor = (type: string) => {
+    switch (type) {
+      case "opportunity":
+        return "bg-yellow-100 text-yellow-800"
+      case "warning":
+        return "bg-red-100 text-red-800"
+      case "success":
+        return "bg-green-100 text-green-800"
+      default:
+        return "bg-blue-100 text-blue-800"
+    }
+  }
+
+  const getImpactColor = (impact: string) => {
+    switch (impact) {
+      case "high":
+        return "bg-red-100 text-red-800"
+      case "medium":
+        return "bg-yellow-100 text-yellow-800"
+      case "low":
+        return "bg-green-100 text-green-800"
+      default:
+        return "bg-gray-100 text-gray-800"
+    }
+  }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">AI Analysis</h1>
-          <p className="text-gray-600">AI-powered insights and sentiment analysis</p>
-        </div>
-        <div className="flex space-x-2">
-          <FilterModal onApplyFilters={handleApplyFilters} />
-          <ExportModal title="AI Analysis Data" data={exportFields} />
-          <Button
-            onClick={() =>
-              toast({ title: "Report Generated", description: "AI analysis report has been generated and downloaded." })
-            }
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export Report
-          </Button>
-        </div>
-      </div>
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
 
-      {/* Weekly Summary */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center space-x-2">
-            <Brain className="h-5 w-5 text-blue-600" />
-            <CardTitle>Weekly Performance Summary</CardTitle>
-            <Badge
-              variant="outline"
-              className="cursor-pointer"
-              onClick={() => toast({ title: "Date Range", description: "Analysis for Jan 29 - Feb 4, 2024" })}
-            >
-              <Calendar className="h-3 w-3 mr-1" />
-              Jan 29 - Feb 4, 2024
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div
-            className="bg-blue-50 p-4 rounded-lg mb-6 cursor-pointer hover:bg-blue-100 transition-colors"
-            onClick={() => toast({ title: "AI Insights", description: weeklyInsights.summary })}
-          >
-            <p className="text-gray-800">{weeklyInsights.summary}</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div
-              className="text-center cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors"
-              onClick={() =>
-                toast({
-                  title: "Total Leads",
-                  description: `${weeklyInsights.metrics.totalLeads} total leads this week`,
-                })
-              }
-            >
-              <div className="text-2xl font-bold text-blue-600">{weeklyInsights.metrics.totalLeads}</div>
-              <p className="text-sm text-gray-600">Total Leads</p>
-            </div>
-            <div
-              className="text-center cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors"
-              onClick={() =>
-                toast({
-                  title: "Qualified Leads",
-                  description: `${weeklyInsights.metrics.qualifiedLeads} qualified leads this week`,
-                })
-              }
-            >
-              <div className="text-2xl font-bold text-green-600">{weeklyInsights.metrics.qualifiedLeads}</div>
-              <p className="text-sm text-gray-600">Qualified Leads</p>
-            </div>
-            <div
-              className="text-center cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors"
-              onClick={() =>
-                toast({
-                  title: "Conversion Rate",
-                  description: `${weeklyInsights.metrics.conversionRate}% conversion rate this week`,
-                })
-              }
-            >
-              <div className="text-2xl font-bold text-purple-600">{weeklyInsights.metrics.conversionRate}%</div>
-              <p className="text-sm text-gray-600">Conversion Rate</p>
-            </div>
-            <div
-              className="text-center cursor-pointer hover:bg-gray-50 p-3 rounded-lg transition-colors"
-              onClick={() =>
-                toast({
-                  title: "Average Sentiment",
-                  description: `${Math.round(weeklyInsights.metrics.avgSentiment * 100)}% average sentiment score`,
-                })
-              }
-            >
-              <div className="text-2xl font-bold text-orange-600">
-                {Math.round(weeklyInsights.metrics.avgSentiment * 100)}%
+      <div className="flex-1 lg:ml-64">
+        <div className="p-8">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">AI Analysis</h1>
+                <p className="text-gray-600 mt-2">AI-powered insights and predictions for your business</p>
               </div>
-              <p className="text-sm text-gray-600">Avg Sentiment</p>
+              <div className="flex space-x-2">
+                <Button variant="outline" onClick={handleRefreshAnalysis}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh Analysis
+                </Button>
+                <Button variant="outline" onClick={handleExportInsights}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Report
+                </Button>
+              </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Trends */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Performance Trends</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {weeklyInsights.trends.map((trend, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
-                onClick={() =>
-                  toast({
-                    title: trend.metric,
-                    description: `${trend.metric} ${trend.direction === "up" ? "increased" : "decreased"} by ${trend.change}%`,
-                  })
-                }
-              >
-                <span className="font-medium">{trend.metric}</span>
-                <div className="flex items-center space-x-2">
-                  {trend.direction === "up" ? (
-                    <TrendingUp className="h-4 w-4 text-green-600" />
-                  ) : (
-                    <TrendingDown className="h-4 w-4 text-red-600" />
-                  )}
-                  <span className={`font-medium ${trend.direction === "up" ? "text-green-600" : "text-red-600"}`}>
-                    {trend.change}%
-                  </span>
-                </div>
-              </div>
-            ))}
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">AI Insights</CardTitle>
+                <Brain className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">12</div>
+                <p className="text-xs text-muted-foreground">4 high-impact opportunities</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Prediction Accuracy</CardTitle>
+                <Target className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">87%</div>
+                <p className="text-xs text-muted-foreground">Based on historical data</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Revenue Impact</CardTitle>
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">+$77K</div>
+                <p className="text-xs text-muted-foreground">Potential monthly increase</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Data Points</CardTitle>
+                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">2.4M</div>
+                <p className="text-xs text-muted-foreground">Analyzed this month</p>
+              </CardContent>
+            </Card>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Lead Quality Analysis */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Lead Quality Breakdown</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() => toast({ title: "Good Leads", description: "89 good quality leads (57% of total)" })}
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Good Leads</span>
-                  <span className="text-sm text-gray-600">89 (57%)</span>
-                </div>
-                <Progress value={57} className="h-2" />
-              </div>
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() =>
-                  toast({ title: "Average Leads", description: "45 average quality leads (29% of total)" })
-                }
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Average Leads</span>
-                  <span className="text-sm text-gray-600">45 (29%)</span>
-                </div>
-                <Progress value={29} className="h-2" />
-              </div>
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() => toast({ title: "Poor Leads", description: "22 poor quality leads (14% of total)" })}
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Poor Leads</span>
-                  <span className="text-sm text-gray-600">22 (14%)</span>
-                </div>
-                <Progress value={14} className="h-2" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Sentiment Distribution</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() =>
-                  toast({ title: "Positive Sentiment", description: "78% of interactions had positive sentiment" })
-                }
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Positive</span>
-                  <span className="text-sm text-gray-600">78%</span>
-                </div>
-                <Progress value={78} className="h-2" />
-              </div>
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() =>
-                  toast({ title: "Neutral Sentiment", description: "15% of interactions had neutral sentiment" })
-                }
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Neutral</span>
-                  <span className="text-sm text-gray-600">15%</span>
-                </div>
-                <Progress value={15} className="h-2" />
-              </div>
-              <div
-                className="cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                onClick={() =>
-                  toast({ title: "Negative Sentiment", description: "7% of interactions had negative sentiment" })
-                }
-              >
-                <div className="flex justify-between mb-2">
-                  <span className="text-sm font-medium">Negative</span>
-                  <span className="text-sm text-gray-600">7%</span>
-                </div>
-                <Progress value={7} className="h-2" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Recent Interactions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Interactions with AI Sentiment Analysis</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {filteredInteractions.map((interaction) => {
-              const SentimentIcon = getSentimentIcon(interaction.sentiment)
-              return (
-                <div
-                  key={interaction.id}
-                  className="flex items-start space-x-4 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-                  onClick={() => handleInteractionClick(interaction)}
-                >
-                  <div className="flex-shrink-0">
-                    {interaction.type === "call" && <Phone className="h-5 w-5 text-blue-600" />}
-                    {interaction.type === "form" && <MessageSquare className="h-5 w-5 text-green-600" />}
-                    {interaction.type === "email" && <Mail className="h-5 w-5 text-purple-600" />}
-                  </div>
-
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-medium">{interaction.contact}</h3>
-                      <div className="flex items-center space-x-2">
-                        <div
-                          className={`flex items-center space-x-1 px-2 py-1 rounded-full text-xs cursor-pointer hover:opacity-80 ${getSentimentColor(interaction.sentiment)}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            toast({
-                              title: "Sentiment Analysis",
-                              description: `${Math.round(interaction.sentiment * 100)}% sentiment score based on AI analysis`,
-                            })
-                          }}
-                        >
-                          <SentimentIcon className="h-3 w-3" />
-                          <span>{Math.round(interaction.sentiment * 100)}%</span>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* AI Insights */}
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>AI Insights</CardTitle>
+                  <CardDescription>Actionable insights discovered by AI analysis</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {insights.map((insight) => (
+                      <div key={insight.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center space-x-3">
+                            {getInsightIcon(insight.type)}
+                            <div>
+                              <h4 className="font-semibold">{insight.title}</h4>
+                              <div className="flex items-center space-x-2 mt-1">
+                                <Badge className={getInsightColor(insight.type)}>{insight.type}</Badge>
+                                <Badge className={getImpactColor(insight.impact)}>{insight.impact} impact</Badge>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-green-600">{insight.metric}</p>
+                            <p className="text-xs text-gray-600">{insight.confidence}% confidence</p>
+                          </div>
                         </div>
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            toast({
-                              title: "Outcome",
-                              description: `Interaction outcome: ${interaction.outcome.replace("_", " ")}`,
-                            })
-                          }}
-                        >
-                          {interaction.outcome.replace("_", " ")}
-                        </Badge>
+
+                        <p className="text-gray-600 mb-3">{insight.description}</p>
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm font-medium text-gray-700">Recommended Action:</p>
+                            <p className="text-sm text-gray-600">{insight.action}</p>
+                          </div>
+                          <Button size="sm" onClick={() => handleImplementAction(insight.action)}>
+                            Implement
+                          </Button>
+                        </div>
+
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                            <span>Confidence Level</span>
+                            <span>{insight.confidence}%</span>
+                          </div>
+                          <Progress value={insight.confidence} className="h-2" />
+                        </div>
                       </div>
-                    </div>
-
-                    <p className="text-sm text-gray-600 mb-2">{interaction.summary}</p>
-
-                    <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span
-                        className="cursor-pointer hover:text-blue-600"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toast({ title: "Timestamp", description: `Interaction occurred ${interaction.timestamp}` })
-                        }}
-                      >
-                        {interaction.timestamp}
-                      </span>
-                      {interaction.duration && (
-                        <span
-                          className="cursor-pointer hover:text-blue-600"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            toast({ title: "Duration", description: `Interaction lasted ${interaction.duration}` })
-                          }}
-                        >
-                          Duration: {interaction.duration}
-                        </span>
-                      )}
-                    </div>
+                    ))}
                   </div>
-                </div>
-              )
-            })}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Predictions */}
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>AI Predictions</CardTitle>
+                  <CardDescription>Next month forecasts</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {predictions.map((prediction, index) => (
+                      <div key={index} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">{prediction.metric}</span>
+                          <div className="flex items-center space-x-1">
+                            {prediction.trend === "up" ? (
+                              <TrendingUp className="h-3 w-3 text-green-600" />
+                            ) : (
+                              <TrendingUp className="h-3 w-3 text-red-600 rotate-180" />
+                            )}
+                            <span
+                              className={`text-sm font-medium ${
+                                prediction.trend === "up" ? "text-green-600" : "text-red-600"
+                              }`}
+                            >
+                              {typeof prediction.predicted === "number" && prediction.predicted > 1000
+                                ? `$${prediction.predicted.toLocaleString()}`
+                                : prediction.predicted}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          Current:{" "}
+                          {typeof prediction.current === "number" && prediction.current > 1000
+                            ? `$${prediction.current.toLocaleString()}`
+                            : prediction.current}
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                          <span>Confidence</span>
+                          <span>{prediction.confidence}%</span>
+                        </div>
+                        <Progress value={prediction.confidence} className="h-1" />
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }

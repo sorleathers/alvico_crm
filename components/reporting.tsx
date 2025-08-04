@@ -1,389 +1,320 @@
 "use client"
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Sidebar } from "./sidebar"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { useToast } from "@/hooks/use-toast"
 import {
+  FileText,
+  Download,
+  Calendar,
   BarChart3,
   TrendingUp,
-  TrendingDown,
   Users,
   DollarSign,
-  Phone,
-  Mail,
   Target,
-  Calendar,
-  Download,
-  Filter,
+  Mail,
+  Phone,
+  Eye,
+  Clock,
 } from "lucide-react"
 
-const reportingData = {
-  overview: {
-    totalLeads: 1247,
-    qualifiedLeads: 892,
-    conversionRate: 71.5,
-    revenue: 145000,
-    phoneConversions: 234,
-    emailConversions: 156,
-    formConversions: 502,
-  },
-  trends: {
-    leads: 12,
-    qualified: 8,
-    conversion: 3.2,
-    revenue: 18,
-  },
-}
-
-const leadSources = [
+const reports = [
   {
-    source: "Google Ads",
-    leads: 342,
-    qualified: 256,
-    rate: 74.9,
-    revenue: 45600,
-    trend: "up",
-    change: 15,
+    id: 1,
+    name: "Monthly Sales Report",
+    description: "Comprehensive sales performance analysis",
+    type: "Sales",
+    frequency: "Monthly",
+    lastGenerated: "2024-01-15",
+    status: "ready",
+    size: "2.4 MB",
   },
   {
-    source: "Facebook Ads",
-    leads: 198,
-    qualified: 134,
-    rate: 67.7,
-    revenue: 28400,
-    trend: "up",
-    change: 8,
+    id: 2,
+    name: "Lead Generation Analysis",
+    description: "Lead sources and conversion tracking",
+    type: "Marketing",
+    frequency: "Weekly",
+    lastGenerated: "2024-01-22",
+    status: "ready",
+    size: "1.8 MB",
   },
   {
-    source: "Organic Search",
-    leads: 289,
-    qualified: 218,
-    rate: 75.4,
-    revenue: 38900,
-    trend: "up",
-    change: 22,
+    id: 3,
+    name: "Website Traffic Report",
+    description: "Visitor analytics and behavior insights",
+    type: "Analytics",
+    frequency: "Weekly",
+    lastGenerated: "2024-01-20",
+    status: "generating",
+    size: "3.1 MB",
   },
   {
-    source: "LinkedIn Ads",
-    leads: 156,
-    qualified: 112,
-    rate: 71.8,
-    revenue: 22100,
-    trend: "down",
-    change: 5,
-  },
-  {
-    source: "Email Marketing",
-    leads: 124,
-    qualified: 89,
-    rate: 71.8,
-    revenue: 15600,
-    trend: "up",
-    change: 12,
+    id: 4,
+    name: "ROI Dashboard",
+    description: "Return on investment across all channels",
+    type: "Financial",
+    frequency: "Monthly",
+    lastGenerated: "2024-01-10",
+    status: "ready",
+    size: "1.2 MB",
   },
 ]
 
-const adPlatformPerformance = [
+const metrics = [
   {
-    platform: "Google Ads",
-    spend: 8900,
-    clicks: 2340,
-    impressions: 45600,
-    ctr: 5.13,
-    cpc: 3.8,
-    conversions: 256,
-    cpa: 34.77,
-    roas: 512,
+    name: "Total Revenue",
+    value: "$142,500",
+    change: "+12%",
+    trend: "up",
+    icon: DollarSign,
   },
   {
-    platform: "Facebook Ads",
-    spend: 5200,
-    clicks: 1890,
-    impressions: 67800,
-    ctr: 2.79,
-    cpc: 2.75,
-    conversions: 134,
-    cpa: 38.81,
-    roas: 546,
-  },
-  {
-    platform: "LinkedIn Ads",
-    spend: 4100,
-    clicks: 890,
-    impressions: 23400,
-    ctr: 3.8,
-    cpc: 4.61,
-    conversions: 112,
-    cpa: 36.61,
-    roas: 539,
-  },
-]
-
-const conversionTracking = [
-  {
-    type: "Phone Calls",
-    icon: Phone,
-    total: 234,
-    qualified: 189,
-    rate: 80.8,
-    revenue: 67800,
-    avgDuration: "8m 34s",
-  },
-  {
-    type: "Form Submissions",
-    icon: Mail,
-    total: 502,
-    qualified: 356,
-    rate: 70.9,
-    revenue: 89400,
-    avgDuration: null,
-  },
-  {
-    type: "Email Responses",
-    icon: Mail,
-    total: 156,
-    qualified: 98,
-    rate: 62.8,
-    revenue: 23600,
-    avgDuration: null,
-  },
-  {
-    type: "Chat Conversations",
+    name: "New Leads",
+    value: "89",
+    change: "+8%",
+    trend: "up",
     icon: Users,
-    total: 89,
-    qualified: 67,
-    rate: 75.3,
-    revenue: 18900,
-    avgDuration: "12m 15s",
+  },
+  {
+    name: "Conversion Rate",
+    value: "4.2%",
+    change: "+0.8%",
+    trend: "up",
+    icon: Target,
+  },
+  {
+    name: "Website Visitors",
+    value: "12,450",
+    change: "+15%",
+    trend: "up",
+    icon: Eye,
   },
 ]
 
 export function Reporting() {
+  const { toast } = useToast()
+
+  const handleDownloadReport = (reportName: string) => {
+    toast({
+      title: "Download Started",
+      description: `${reportName} is being downloaded`,
+    })
+  }
+
+  const handleGenerateReport = (reportName: string) => {
+    toast({
+      title: "Report Generation Started",
+      description: `${reportName} is being generated`,
+    })
+  }
+
+  const handleScheduleReport = () => {
+    toast({
+      title: "Schedule Report",
+      description: "Report scheduling form would open here",
+    })
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "ready":
+        return "bg-green-100 text-green-800"
+      case "generating":
+        return "bg-yellow-100 text-yellow-800"
+      case "error":
+        return "bg-red-100 text-red-800"
+      default:
+        return "bg-gray-100 text-gray-800"
+    }
+  }
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "Sales":
+        return "bg-blue-100 text-blue-800"
+      case "Marketing":
+        return "bg-purple-100 text-purple-800"
+      case "Analytics":
+        return "bg-green-100 text-green-800"
+      case "Financial":
+        return "bg-orange-100 text-orange-800"
+      default:
+        return "bg-gray-100 text-gray-800"
+    }
+  }
+
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Reporting</h1>
-          <p className="text-gray-600">Comprehensive analytics and performance insights</p>
-        </div>
-        <div className="flex space-x-2">
-          <Button variant="outline">
-            <Calendar className="mr-2 h-4 w-4" />
-            Date Range
-          </Button>
-          <Button variant="outline">
-            <Filter className="mr-2 h-4 w-4" />
-            Filter
-          </Button>
-          <Button>
-            <Download className="mr-2 h-4 w-4" />
-            Export Report
-          </Button>
-        </div>
-      </div>
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
 
-      {/* Key Metrics Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{reportingData.overview.totalLeads.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1 text-green-500" />+{reportingData.trends.leads}% from last
-              month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Qualified Leads</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{reportingData.overview.qualifiedLeads.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1 text-green-500" />+{reportingData.trends.qualified}% from last
-              month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{reportingData.overview.conversionRate}%</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1 text-green-500" />+{reportingData.trends.conversion}% from last
-              month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Revenue Generated</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${reportingData.overview.revenue.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1 text-green-500" />+{reportingData.trends.revenue}% from last
-              month
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Lead Sources Performance */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Lead Sources Performance</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {leadSources.map((source, index) => (
-              <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <h3 className="font-medium">{source.source}</h3>
-                    <div className="flex items-center space-x-1">
-                      {source.trend === "up" ? (
-                        <TrendingUp className="h-4 w-4 text-green-600" />
-                      ) : (
-                        <TrendingDown className="h-4 w-4 text-red-600" />
-                      )}
-                      <span className={`text-sm ${source.trend === "up" ? "text-green-600" : "text-red-600"}`}>
-                        {source.change}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-2">
-                    <div className="flex justify-between text-sm text-gray-600 mb-1">
-                      <span>Conversion Rate</span>
-                      <span>{source.rate}%</span>
-                    </div>
-                    <Progress value={source.rate} className="h-2" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-6 ml-8">
-                  <div className="text-center">
-                    <p className="text-lg font-bold">{source.leads}</p>
-                    <p className="text-xs text-gray-600">Total Leads</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-lg font-bold">{source.qualified}</p>
-                    <p className="text-xs text-gray-600">Qualified</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-lg font-bold">${source.revenue.toLocaleString()}</p>
-                    <p className="text-xs text-gray-600">Revenue</p>
-                  </div>
-                </div>
+      <div className="flex-1 lg:ml-64">
+        <div className="p-8">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Reporting</h1>
+                <p className="text-gray-600 mt-2">Generate and download comprehensive business reports</p>
               </div>
+              <div className="flex space-x-2">
+                <Button variant="outline" onClick={handleScheduleReport}>
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Schedule Report
+                </Button>
+                <Button onClick={() => handleGenerateReport("Custom Report")}>
+                  <FileText className="h-4 w-4 mr-2" />
+                  Generate Report
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Key Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {metrics.map((metric, index) => (
+              <Card key={index}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{metric.name}</CardTitle>
+                  <metric.icon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{metric.value}</div>
+                  <div className="flex items-center space-x-1">
+                    <TrendingUp className={`h-3 w-3 ${metric.trend === "up" ? "text-green-600" : "text-red-600"}`} />
+                    <p className={`text-xs ${metric.trend === "up" ? "text-green-600" : "text-red-600"}`}>
+                      {metric.change} from last month
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Ad Platform Performance */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Ad Platform Performance</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left p-2">Platform</th>
-                  <th className="text-right p-2">Spend</th>
-                  <th className="text-right p-2">Clicks</th>
-                  <th className="text-right p-2">CTR</th>
-                  <th className="text-right p-2">CPC</th>
-                  <th className="text-right p-2">Conversions</th>
-                  <th className="text-right p-2">CPA</th>
-                  <th className="text-right p-2">ROAS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {adPlatformPerformance.map((platform, index) => (
-                  <tr key={index} className="border-b hover:bg-gray-50">
-                    <td className="p-2 font-medium">{platform.platform}</td>
-                    <td className="p-2 text-right">${platform.spend.toLocaleString()}</td>
-                    <td className="p-2 text-right">{platform.clicks.toLocaleString()}</td>
-                    <td className="p-2 text-right">{platform.ctr}%</td>
-                    <td className="p-2 text-right">${platform.cpc}</td>
-                    <td className="p-2 text-right">{platform.conversions}</td>
-                    <td className="p-2 text-right">${platform.cpa}</td>
-                    <td className="p-2 text-right">{platform.roas}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Available Reports */}
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Available Reports</CardTitle>
+                  <CardDescription>Download or generate business reports</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {reports.map((report) => (
+                      <div
+                        key={report.id}
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="flex items-center space-x-4">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <FileText className="h-5 w-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold">{report.name}</h4>
+                            <p className="text-sm text-gray-600">{report.description}</p>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <Badge className={getTypeColor(report.type)}>{report.type}</Badge>
+                              <span className="text-xs text-gray-500">{report.frequency}</span>
+                            </div>
+                          </div>
+                        </div>
 
-      {/* Conversion Tracking */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Conversion Tracking</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {conversionTracking.map((conversion, index) => (
-              <div key={index} className="p-4 border rounded-lg">
-                <div className="flex items-center space-x-3 mb-4">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <conversion.icon className="h-5 w-5 text-blue-600" />
+                        <div className="flex items-center space-x-4">
+                          <div className="text-right">
+                            <Badge className={getStatusColor(report.status)}>{report.status}</Badge>
+                            <p className="text-xs text-gray-600 mt-1">Last: {report.lastGenerated}</p>
+                            <p className="text-xs text-gray-500">{report.size}</p>
+                          </div>
+                          <div className="flex space-x-2">
+                            {report.status === "ready" ? (
+                              <Button size="sm" onClick={() => handleDownloadReport(report.name)}>
+                                <Download className="h-4 w-4 mr-2" />
+                                Download
+                              </Button>
+                            ) : (
+                              <Button size="sm" variant="outline" onClick={() => handleGenerateReport(report.name)}>
+                                <BarChart3 className="h-4 w-4 mr-2" />
+                                Generate
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <h3 className="font-medium">{conversion.type}</h3>
-                </div>
+                </CardContent>
+              </Card>
+            </div>
 
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <p className="text-2xl font-bold">{conversion.total}</p>
-                    <p className="text-xs text-gray-600">Total</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{conversion.qualified}</p>
-                    <p className="text-xs text-gray-600">Qualified</p>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Conversion Rate</span>
-                    <span>{conversion.rate}%</span>
-                  </div>
-                  <Progress value={conversion.rate} className="h-2" />
-
-                  <div className="flex justify-between text-sm pt-2">
-                    <span>Revenue Generated</span>
-                    <span className="font-medium">${conversion.revenue.toLocaleString()}</span>
-                  </div>
-
-                  {conversion.avgDuration && (
-                    <div className="flex justify-between text-sm">
-                      <span>Avg Duration</span>
-                      <span>{conversion.avgDuration}</span>
+            {/* Quick Stats */}
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Quick Stats</CardTitle>
+                  <CardDescription>This month's highlights</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                          <Mail className="h-4 w-4 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Email Campaigns</p>
+                          <p className="text-xs text-gray-600">24 sent</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold">68% open rate</span>
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                          <Phone className="h-4 w-4 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Sales Calls</p>
+                          <p className="text-xs text-gray-600">156 made</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold">42% success</span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                          <Eye className="h-4 w-4 text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Page Views</p>
+                          <p className="text-xs text-gray-600">45,230 total</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold">+15% growth</span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                          <Clock className="h-4 w-4 text-orange-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Avg. Session</p>
+                          <p className="text-xs text-gray-600">5m 42s</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold">+1m 12s</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }

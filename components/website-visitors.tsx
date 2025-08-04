@@ -1,259 +1,242 @@
 "use client"
-
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Sidebar } from "./sidebar"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Eye, MapPin, Clock, ExternalLink, Building, Globe, Users, TrendingUp } from "lucide-react"
-import { FilterModal } from "@/components/modals/filter-modal"
-import { ExportModal } from "@/components/modals/export-modal"
-import { VisitorDetailsModal } from "@/components/modals/visitor-details-modal"
 import { useToast } from "@/hooks/use-toast"
+import {
+  Users,
+  Eye,
+  Clock,
+  MapPin,
+  Globe,
+  Smartphone,
+  Monitor,
+  Tablet,
+  Filter,
+  Download,
+  RefreshCw,
+} from "lucide-react"
 
 const visitors = [
   {
     id: 1,
-    company: "Microsoft Corporation",
-    location: "Redmond, WA",
+    company: "TechStart Inc.",
+    location: "San Francisco, CA",
     pages: 8,
-    duration: "12m 34s",
+    duration: "4m 32s",
+    device: "Desktop",
     source: "Google Organic",
     timestamp: "2 minutes ago",
-    isActive: true,
+    status: "active",
   },
   {
     id: 2,
-    company: "Salesforce Inc",
-    location: "San Francisco, CA",
-    pages: 5,
-    duration: "8m 12s",
+    company: "Digital Solutions LLC",
+    location: "New York, NY",
+    pages: 12,
+    duration: "7m 18s",
+    device: "Mobile",
     source: "LinkedIn",
-    timestamp: "5 minutes ago",
-    isActive: false,
+    timestamp: "8 minutes ago",
+    status: "left",
   },
   {
     id: 3,
-    company: "Adobe Systems",
-    location: "San Jose, CA",
-    pages: 12,
-    duration: "18m 45s",
+    company: "Innovation Corp",
+    location: "Austin, TX",
+    pages: 5,
+    duration: "2m 45s",
+    device: "Tablet",
     source: "Direct",
-    timestamp: "8 minutes ago",
-    isActive: false,
+    timestamp: "15 minutes ago",
+    status: "left",
   },
   {
     id: 4,
-    company: "HubSpot Inc",
-    location: "Cambridge, MA",
-    pages: 3,
-    duration: "4m 22s",
+    company: "Future Dynamics",
+    location: "Seattle, WA",
+    pages: 15,
+    duration: "12m 03s",
+    device: "Desktop",
     source: "Google Ads",
-    timestamp: "12 minutes ago",
-    isActive: true,
+    timestamp: "23 minutes ago",
+    status: "left",
   },
 ]
 
 export function WebsiteVisitors() {
-  const [filteredVisitors, setFilteredVisitors] = useState(visitors)
   const { toast } = useToast()
 
-  const handleApplyFilters = (filters: any) => {
-    setFilteredVisitors(visitors)
+  const handleRefresh = () => {
     toast({
-      title: "Filters Applied",
-      description: "Visitor data has been filtered based on your criteria.",
+      title: "Refreshed",
+      description: "Visitor data updated successfully",
     })
   }
 
-  const exportFields = [
-    "Company",
-    "Location",
-    "Pages Viewed",
-    "Session Duration",
-    "Traffic Source",
-    "First Seen",
-    "Last Activity",
-    "Industry",
-  ]
+  const handleExport = () => {
+    toast({
+      title: "Export Started",
+      description: "Visitor data is being exported",
+    })
+  }
+
+  const handleFilter = () => {
+    toast({
+      title: "Filter Applied",
+      description: "Showing filtered visitor results",
+    })
+  }
+
+  const getDeviceIcon = (device: string) => {
+    switch (device) {
+      case "Desktop":
+        return <Monitor className="h-4 w-4" />
+      case "Mobile":
+        return <Smartphone className="h-4 w-4" />
+      case "Tablet":
+        return <Tablet className="h-4 w-4" />
+      default:
+        return <Globe className="h-4 w-4" />
+    }
+  }
+
+  const getStatusColor = (status: string) => {
+    return status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"
+  }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Website Visitors</h1>
-          <p className="text-gray-600">Track and identify companies visiting your website</p>
-        </div>
-        <div className="flex space-x-2">
-          <FilterModal onApplyFilters={handleApplyFilters} />
-          <ExportModal title="Visitor Data" data={exportFields} />
-          <Button onClick={() => toast({ title: "Data Refreshed", description: "Visitor data has been updated." })}>
-            <ExternalLink className="mr-2 h-4 w-4" />
-            Refresh Data
-          </Button>
-        </div>
-      </div>
+    <div className="flex h-screen bg-gray-50">
+      <Sidebar />
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card
-          className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => toast({ title: "Total Visitors", description: "1,247 unique visitors today" })}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Visitors Today</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1,247</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1" />
-              +18% from yesterday
-            </p>
-          </CardContent>
-        </Card>
+      <div className="flex-1 lg:ml-64">
+        <div className="p-8">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Website Visitors</h1>
+            <p className="text-gray-600 mt-2">Track and identify companies visiting your website</p>
+          </div>
 
-        <Card
-          className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() =>
-            toast({ title: "Identified Companies", description: "89 companies identified from IP addresses" })
-          }
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Identified Companies</CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">89</div>
-            <p className="text-xs text-muted-foreground">7.1% identification rate</p>
-          </CardContent>
-        </Card>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Active Visitors</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">12</div>
+                <p className="text-xs text-muted-foreground">Currently browsing</p>
+              </CardContent>
+            </Card>
 
-        <Card
-          className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => toast({ title: "Active Visitors", description: "23 companies currently browsing your site" })}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-            <Eye className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">23</div>
-            <p className="text-xs text-muted-foreground">Companies browsing now</p>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Today's Visits</CardTitle>
+                <Eye className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">247</div>
+                <p className="text-xs text-muted-foreground">+18% from yesterday</p>
+              </CardContent>
+            </Card>
 
-        <Card
-          className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => toast({ title: "Session Duration", description: "Average time spent on your website" })}
-        >
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg Session Duration</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">8m 34s</div>
-            <p className="text-xs text-muted-foreground">+2m 12s from last week</p>
-          </CardContent>
-        </Card>
-      </div>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Avg. Duration</CardTitle>
+                <Clock className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">5m 42s</div>
+                <p className="text-xs text-muted-foreground">+1m 12s from avg</p>
+              </CardContent>
+            </Card>
 
-      {/* Visitors Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Company Visitors</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {filteredVisitors.map((visitor) => (
-              <div
-                key={visitor.id}
-                className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center space-x-4">
-                  <Avatar
-                    className="cursor-pointer"
-                    onClick={() =>
-                      toast({ title: visitor.company, description: `Company profile for ${visitor.company}` })
-                    }
-                  >
-                    <AvatarFallback>
-                      <Building className="h-4 w-4" />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <h3
-                        className="font-medium cursor-pointer hover:text-blue-600"
-                        onClick={() =>
-                          toast({ title: visitor.company, description: `Viewing details for ${visitor.company}` })
-                        }
-                      >
-                        {visitor.company}
-                      </h3>
-                      {visitor.isActive && (
-                        <Badge variant="default" className="bg-green-500">
-                          <Eye className="h-3 w-3 mr-1" />
-                          Live
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600 space-x-4">
-                      <span
-                        className="flex items-center cursor-pointer hover:text-blue-600"
-                        onClick={() =>
-                          toast({ title: "Location", description: `Company located in ${visitor.location}` })
-                        }
-                      >
-                        <MapPin className="h-3 w-3 mr-1" />
-                        {visitor.location}
-                      </span>
-                      <span
-                        className="flex items-center cursor-pointer hover:text-blue-600"
-                        onClick={() =>
-                          toast({ title: "Traffic Source", description: `Visitor came from ${visitor.source}` })
-                        }
-                      >
-                        <Globe className="h-3 w-3 mr-1" />
-                        {visitor.source}
-                      </span>
-                    </div>
-                  </div>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Identified</CardTitle>
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">68%</div>
+                <p className="text-xs text-muted-foreground">Company identification rate</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Visitors Table */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Recent Visitors</CardTitle>
+                  <CardDescription>Companies that have visited your website recently</CardDescription>
                 </div>
-
-                <div className="flex items-center space-x-6">
-                  <div
-                    className="text-center cursor-pointer hover:bg-gray-100 p-2 rounded"
-                    onClick={() =>
-                      toast({ title: "Page Views", description: `${visitor.pages} pages viewed in this session` })
-                    }
-                  >
-                    <p className="font-medium">{visitor.pages}</p>
-                    <p className="text-xs text-gray-600">Pages</p>
-                  </div>
-
-                  <div
-                    className="text-center cursor-pointer hover:bg-gray-100 p-2 rounded"
-                    onClick={() =>
-                      toast({ title: "Session Duration", description: `Session lasted ${visitor.duration}` })
-                    }
-                  >
-                    <p className="font-medium">{visitor.duration}</p>
-                    <p className="text-xs text-gray-600">Duration</p>
-                  </div>
-
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">{visitor.timestamp}</p>
-                  </div>
-
-                  <VisitorDetailsModal visitor={visitor} />
+                <div className="flex space-x-2">
+                  <Button variant="outline" size="sm" onClick={handleRefresh}>
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Refresh
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleFilter}>
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filter
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleExport}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Export
+                  </Button>
                 </div>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {visitors.map((visitor) => (
+                  <div
+                    key={visitor.id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                          <Globe className="h-5 w-5 text-blue-600" />
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold">{visitor.company}</h4>
+                        <div className="flex items-center space-x-2 text-sm text-gray-600">
+                          <MapPin className="h-3 w-3" />
+                          <span>{visitor.location}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-6">
+                      <div className="text-center">
+                        <p className="text-sm font-medium">{visitor.pages}</p>
+                        <p className="text-xs text-gray-600">Pages</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-medium">{visitor.duration}</p>
+                        <p className="text-xs text-gray-600">Duration</p>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        {getDeviceIcon(visitor.device)}
+                        <span className="text-sm">{visitor.device}</span>
+                      </div>
+                      <Badge className={getStatusColor(visitor.status)}>{visitor.status}</Badge>
+                      <div className="text-right">
+                        <p className="text-sm font-medium">{visitor.source}</p>
+                        <p className="text-xs text-gray-600">{visitor.timestamp}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }
